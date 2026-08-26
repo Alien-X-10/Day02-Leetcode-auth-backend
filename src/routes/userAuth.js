@@ -2,11 +2,53 @@ const express = require('express');
 
 const authRouter = express.Router();
 
-// register
-authRouter.post('./register', register);
-authRouter.post('./login', login);
-authRouter.post('./logout', logout);
-authRouter.get('./getProfile', getProfile);
-// login
-// /logout
-// /getProfile
+const {
+    register,
+    login,
+    logout,
+    adminRegister,
+    getProfile
+} = require('../controllers/userAuthent');
+
+const userMiddleware =
+    require("../middleware/userMiddleware");
+
+const adminMiddleware =
+    require("../middleware/adminMiddleware");
+
+
+authRouter.post(
+    '/register',
+    register
+);
+
+authRouter.post(
+    '/login',
+    login
+);
+
+authRouter.post(
+    '/logout',
+    userMiddleware,
+    logout
+);
+
+authRouter.post(
+    '/admin/register',
+    adminMiddleware,
+    adminRegister
+);
+
+
+// ==========================================
+// PROFILE
+// ==========================================
+
+authRouter.get(
+    '/profile',
+    userMiddleware,
+    getProfile
+);
+
+
+module.exports = authRouter;

@@ -2,7 +2,7 @@ const validator = require("validator");
 
 
 const validate = (data)=> {
-    const mandatoryfield = ['firstName', 'emailId', 'password'];
+    const mandatoryfield = ['firstName', 'lastName', 'emailId', 'password'];
 
     const IsAllowed = mandatoryfield.every((k)=> Object.keys(data).includes(k));
 
