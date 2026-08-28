@@ -28,13 +28,13 @@ const register = async (req, res) => {
         // 
         const user = await User.create(req.body);
 
-        const token = jwt.sign({ _id: user._id, emailId: emailId, role:'user'}, process.env.JWT_KEY, { expiresIn: 3600 });
+        const token = jwt.sign({ _id: user._id, emailId: emailId, role: 'user' }, process.env.JWT_KEY, { expiresIn: 3600 });
         // res.cookie('token', token, { maxAge: 60 * 60 * 1000 });
         res.cookie('token', token, {
-    maxAge: 60 * 60 * 1000,
-    httpOnly: true,
-    secure: false,
-});
+            maxAge: 60 * 60 * 1000,
+            httpOnly: true,
+            secure: false,
+        });
 
         res.status(201).send("User Registered Successfully");
     }
@@ -67,13 +67,14 @@ const login = async (req, res) => {
         if (!match)
             throw new Error("Invalid Credentials")
 
-        const token = jwt.sign({ _id: user._id, emailId: emailId, role:user.role}, process.env.JWT_KEY, { expiresIn: 3600 });
+        const token = jwt.sign({ _id: user._id, emailId: emailId, role: user.role }, process.env.JWT_KEY, { expiresIn: 3600 });
         // res.cookie('token', token, { maxAge: 60 * 60 * 1000 });
-        res.cookie('token', token, {
-    maxAge: 60 * 60 * 1000,
-    httpOnly: true,
-    secure: false,
-});
+        res.cookie("token", token, {
+            maxAge: 60 * 60 * 1000,
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
+        });
         res.status(200).send("Logged In Successfully")
     }
     catch (err) {
@@ -84,7 +85,7 @@ const login = async (req, res) => {
 // log out
 const logout = async (req, res) => {
     try {
-        const {token} = req.cookies;
+        const { token } = req.cookies;
 
         const payload = jwt.decode(token);
 
@@ -95,15 +96,15 @@ const logout = async (req, res) => {
         // token add to redis blocklist
         // clear
 
-        res.cookie("token", null, {expires: new Date(Date.now())});
+        res.cookie("token", null, { expires: new Date(Date.now()) });
         res.send("Logged Out Successfully");
     }
     catch (err) {
-            res.status(401).send("Error: " + err);
+        res.status(401).send("Error: " + err);
     }
 }
 
-const adminRegister = async(req,res) => {
+const adminRegister = async (req, res) => {
     try {
         // valitete the data
         validate(req.body);
@@ -121,13 +122,13 @@ const adminRegister = async(req,res) => {
         // 
         const user = await User.create(req.body);
 
-        const token = jwt.sign({ _id: user._id, emailId: emailId, role:'admin'}, process.env.JWT_KEY, { expiresIn: 3600 });
+        const token = jwt.sign({ _id: user._id, emailId: emailId, role: 'admin' }, process.env.JWT_KEY, { expiresIn: 3600 });
         // res.cookie('token', token, { maxAge: 60 * 60 * 1000 });
         res.cookie('token', token, {
-    maxAge: 60 * 60 * 1000,
-    httpOnly: true,
-    secure: false,
-});
+            maxAge: 60 * 60 * 1000,
+            httpOnly: true,
+            secure: false,
+        });
 
         res.status(201).send("User Registered Successfully");
     }
@@ -178,16 +179,16 @@ const getProfile = async (req, res) => {
             await Submission.find({
                 userId
             })
-            .sort({
-                createdAt: -1
-            })
-            .select(
-                "-code -errorMessage -userId -updatedAt -__v"
-            )
-            .populate(
-                "problemId",
-                "title difficulty"
-            );
+                .sort({
+                    createdAt: -1
+                })
+                .select(
+                    "-code -errorMessage -userId -updatedAt -__v"
+                )
+                .populate(
+                    "problemId",
+                    "title difficulty"
+                );
 
 
         // ==========================================
