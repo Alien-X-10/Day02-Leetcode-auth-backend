@@ -1,5 +1,6 @@
 const express = require('express');
 const app = express();
+app.disable('etag');
 
 require('dotenv').config();
 
